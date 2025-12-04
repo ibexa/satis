@@ -171,6 +171,7 @@ class ArchiveBuilder extends Builder
         $ignoreFilters = (bool) ($this->config['archive']['ignore-filters'] ?? false);
         $overrideDistType = (bool) ($this->config['archive']['override-dist-type'] ?? false);
         $rearchive = (bool) ($this->config['archive']['rearchive'] ?? true);
+        $scripts = (array) ($this->config['archive']['scripts'] ?? []);
 
         $filesystem = new Filesystem();
         $filesystem->ensureDirectoryExists($targetDir);
@@ -218,12 +219,12 @@ class ArchiveBuilder extends Builder
 
         if ($overrideDistType) {
             $path = $targetDir . '/' . $packageName . '.' . $format;
-            $downloaded = $archiveManager->archive($package, $format, $targetDir, null, $ignoreFilters);
+            $downloaded = $archiveManager->archive($package, $format, $targetDir, null, $ignoreFilters, $scripts);
             $filesystem->rename($downloaded, $path);
 
             return $path;
         }
 
-        return $archiveManager->archive($package, $format, $targetDir, null, $ignoreFilters);
+        return $archiveManager->archive($package, $format, $targetDir, null, $ignoreFilters, $scripts);
     }
 }
