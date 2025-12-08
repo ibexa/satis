@@ -17,9 +17,12 @@ use Composer\Composer;
 use Composer\Downloader\DownloadManager;
 use Composer\Factory;
 use Composer\Package\Archiver\ArchiveManager;
+use Composer\Package\Archiver\PharArchiver;
+use Composer\Package\Archiver\ZipArchiver;
 use Composer\Package\CompletePackage;
 use Composer\Package\CompletePackageInterface;
 use Composer\Package\PackageInterface;
+use Composer\Satis\Archiver\ScriptArchiveManager;
 use Composer\Util\Filesystem;
 use Composer\Util\SyncHelper;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -47,7 +50,13 @@ class ArchiveBuilder extends Builder
         /** @var DownloadManager $downloadManager */
         $downloadManager = $this->composer->getDownloadManager();
         /** @var ArchiveManager $archiveManager */
-        $archiveManager = $this->composer->getArchiveManager();
+        $archiveManager = new ScriptArchiveManager($downloadManager, $this->composer->getLoop());
+        if (class_exists(ZipArchiver::class)) {
+            $archiveManager->addArchiver(new ZipArchiver());
+        }
+        if (class_exists(\Phar::class)) {
+            $archiveManager->addArchiver(new PharArchiver());
+        }
         $archiveManager->setOverwriteFiles(false);
 
         shuffle($packages);
